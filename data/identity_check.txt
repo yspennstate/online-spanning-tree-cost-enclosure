@@ -1,0 +1,10 @@
+backend: python-flint 0.9.0
+endpoint pair (0, 1) C++ term equals definition term: True
+endpoint pair (0, 2) C++ term equals definition term: True
+endpoint pair (0, 3) C++ term equals definition term: True
+endpoint pair (1, 2) C++ term equals definition term: True
+endpoint pair (1, 3) C++ term equals definition term: True
+endpoint pair (2, 3) C++ term equals definition term: True
+sum over the six pairs equal (z_2^2 S as a rational function of x,y,z): True
+value at x=y=z=1 (four equal sizes): 265022341271/353894400000000 = 0.000748874074500755
+identity verified

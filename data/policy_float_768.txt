@@ -1,0 +1,5 @@
+K=768 rows=40 steps=56 T=6
+prefix length: Gauss 1.308468188219  trapezoid 1.308472954067
+terminal: x=0.005844095222  small reciprocal=0.002340722329  m_L(exp)=3.06965671597e-07 m_L(1/(1+D))=3.0703627027e-07  c_K/K=5.68617042059e-07
+completion length: 0.068425206361 (exp)  0.068425207393 (1/(1+D))
+cost: Gauss+exp 1.8958354200   trapezoid+1/(1+D) 1.8958485470

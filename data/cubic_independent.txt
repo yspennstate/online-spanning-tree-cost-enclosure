@@ -1,0 +1,5 @@
+P(L) > 0 on [0,1]: certified on 5 Bernstein subintervals; min Bernstein coeff 0.0002212198281288147
+P(0) = 92619/100000  P(1) = 4029/100000 = 0.04029
+U(delta_1) = 151513/80000 = 1.8939125
+random points: 600  minimum normalized slack: 0.0006892267734366137
+slack at four equal sizes (s1=1): 0.000748874074500755

@@ -1,0 +1,477 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Cov}{\operatorname{Cov}}
+
+\title[Limiting cost of an online spanning tree]{The limiting cost of an online spanning tree lies in $[1.8939,1.8959]$, and random order is strictly cheaper than Poisson offers at every $n$}
+
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+
+\begin{document}
+
+\begin{abstract}
+The edges of the complete graph $K_n$ are offered online with independent uniform prices, and a buyer must decide on each offer at once and must end with a connected spanning subgraph almost surely; an optimal buyer ends with a spanning tree. Let $C_n^{\rm R}$ be the optimal expected price when each edge is offered once in uniformly random order, and $C_n^{\rm P}$ the optimal expected price when each edge carries a Poisson process of offers of unit intensity in time$\times$price. Z.~He proved that both sequences converge to a common constant $c$. We show $1.8939125\le c\le1.89585091$. The lower bound comes from a potential that is cubic in the vertex distribution of component sizes; its key inequality on four component sizes is verified by interval arithmetic. It holds at each finite size in the explicit form $C_n^{\rm P}\ge\big(\sqrt v(1-1/n)-O(\log n/n)\big)^2$ with $v=151513/80000$. The upper bound is the cost of an explicit purchasing rule with $768$ size classes, certified by integer arithmetic. We also prove that $C_n^{\rm R}<C_n^{\rm P}$ for every $n\ge2$, with $\liminf_n n(C_n^{\rm P}-C_n^{\rm R})\ge0.9175$ and $C_n^{\rm P}-C_n^{\rm R}\le27(\log(2n)/n)^{1/4}$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Assign independent prices, uniform on $[0,1]$, to the $M=\binom n2$ edges of $K_n$ and present the edges one at a time in uniformly random order, independent of the prices. On seeing an edge and its price (and everything shown before) the buyer accepts or rejects it irrevocably, possibly using independent randomization, and must end with a connected spanning subgraph almost surely; since extra edges only add price, an optimal buyer ends with a spanning tree. Let $C_n^{\rm R}$ be the infimum of the expected total price over such online policies. The offline minimum is $\zeta(3)+o(1)$ by Frieze's theorem~\cite{Fri85}. Aldous~\cite{Ald18} posed the problem: ``Prove that under the optimal strategy (for minimizing mean cost) the mean cost $\mathbb E Y_n$ converges to some limit constant, and determine that constant.'' Here $Y_n$ is the total price paid. The edges there are presented one by one; we read this, as in the combinatorial model of~\cite{AAB08}, as uniformly random order, i.e.\ as a question about $C_n^{\rm R}$. The background is a 2008 draft of Aldous, Angel and Berestycki~\cite{AAB08}, which also uses a second model: each edge carries an independent Poisson process of offers on $[0,1]\times[0,\infty)$ (time $\times$ price) with intensity $dt\,dw$, and the buyer must have a connected spanning subgraph at time $1$. Let $C_n^{\rm P}$ be the optimal expected price in this model. In this normalization a pair of components with $X_i$ and $X_j$ vertices offers prices below $\theta$ at total rate $X_iX_j\theta$, which gives the weights $X_iX_j$ in the recursion~\cite[(4)]{AAB08}.
+
+For the Poisson model the draft proves $C_n^{\rm P}\le4(n-1)/n$~\cite[Corollary~4 and Theorem~1]{AAB08}. It states the lower bound $\liminf C_n\ge1.368$~\cite[Theorem~2]{AAB08} and gives a recursion over partitions for the Poisson optimum~\cite[Theorem~3]{AAB08}. It conjectures that the limit is determined by a partial differential equation on the infinite simplex~\cite[(9)]{AAB08}, and sketches the one-sided comparison $C_n^{\rm R}\le C_n^{\rm P}+o(1)$ with missing details marked~\cite[Proposition~12]{AAB08}. Frieze and Pegden~\cite[Theorem~1.6]{FP18} state $\zeta(3)<1.38\le\beta^{\rm POM}_n\le\beta^{\rm ROM}_n<2\zeta(3)$ for large $n$ (numbering of arXiv:1605.06072v2); here $\beta^{\rm ROM}_n=C_n^{\rm R}$, $\beta^{\rm POM}_n$ is the price when the buyer chooses the inspection order, and the bound $1.38$ is attributed to~\cite{AAB08}. Their \S7.1.1 gives a random-order policy of asymptotic cost below $2.31$, and their \S7.1.2 gives a short proof of the lower bound $1.25$, which is also proved by a half-edge argument in~\cite[Proposition~8]{AAB08}. Remy, Souza and Steger~\cite{RSS07} study the same purchase problem with the edge order chosen by an adversary. Z.~He~\cite[Theorem~4]{He26} proved that $C_n^{\rm R}$ and $C_n^{\rm P}$ converge to a common constant $c_{\rm on}$, characterized it by finite-dimensional control problems with error at most $8/j$, and proved $|C_n^{\rm R}-C_n^{\rm P}|\le C(n^{-1/128}\log n+n^{-3/128}(\log n)^2)$ for large $n$~\cite[Theorem~3]{He26}. The paper~\cite{He26} asserts no numerical value of $c_{\rm on}$. We write $c=c_{\rm on}$.
+
+\begin{theorem}[finite lower bound]\label{thm:lower}
+Put $c_2=\frac{33575}{10^5}$, $c_3=\frac{14765}{10^5}$, $c_4=\frac{5170}{10^5}$,
+\[
+ v=2-\frac{c_2}4-\frac{c_3+c_4}9=\frac{151513}{80000}=1.8939125,\qquad
+ \kappa=\frac98\,(c_2+3c_3+3c_4)=\frac{42021}{40000}.
+\]
+For every $n\ge2$,
+\[
+ C_n^{\rm P}\ \ge\ \Big[\sqrt v\,\Big(1-\frac1n\Big)-\frac\kappa n\log\frac{n\sqrt v+\kappa}{\sqrt v+\kappa}\Big]^2 .
+\]
+\end{theorem}
+
+\begin{theorem}[upper bound]\label{thm:upper}
+$\limsup_{n\to\infty}C_n^{\rm P}\le1.89585091$.
+\end{theorem}
+
+\begin{theorem}[ordering of the two models]\label{thm:order}
+Let $F(x)=\big(\int_0^x\sqrt{1-e^{-s}}\,ds\big)^2$ for $x\ge0$.
+\begin{enumerate}
+\item[(a)] For every $n\ge2$,
+\[
+ C_n^{\rm P}-C_n^{\rm R}\ \ge\ (n-1)e^{-2M}+\frac M2\,F\Big(\frac{(n-5)_+}{M}\Big)\ >\ 0 .
+\]
+\item[(b)] With $\bar u=\limsup_nC_n^{\rm P}$,
+\[
+ \liminf_{n\to\infty}n\,(C_n^{\rm P}-C_n^{\rm R})\ \ge\ \frac{80}{81}\Big(1-\frac{\bar u^{3/4}}{20\sqrt5}\Big)^2\ \ge\ 0.9175 .
+\]
+\item[(c)] For every $n\ge2$, $C_n^{\rm P}-C_n^{\rm R}\le27\,(\log(2n)/n)^{1/4}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:interval}
+In both models $1.8939125\le\liminf_nC_n\le\limsup_nC_n\le1.89585091$. Consequently the limit $c$ of~\cite[Theorem~4]{He26} satisfies $1.8939125\le c\le1.89585091$.
+\end{corollary}
+
+\begin{proof}
+The Poisson bounds are Theorems~\ref{thm:lower} and~\ref{thm:upper}; the bracket in Theorem~\ref{thm:lower} tends to $\sqrt v$. Theorem~\ref{thm:order}(a) gives $C_n^{\rm R}<C_n^{\rm P}$ and Theorem~\ref{thm:order}(c) gives $C_n^{\rm R}\ge C_n^{\rm P}-o(1)$.
+\end{proof}
+
+The corollary uses~\cite[Theorem~4]{He26} only for the existence of the limit; the two bounds on $\liminf$ and $\limsup$ are proved here for each model without it. Theorem~\ref{thm:order}(b) uses Theorem~\ref{thm:upper}, which gives $\bar u\le1.89585091$; without it the same proof gives the constant $0.897$ (see the end of its proof).
+
+\emph{What is new.} The existence of the common limit, its characterization by finite control problems, and the vanishing of $C_n^{\rm P}-C_n^{\rm R}$ are due to Z.~He~\cite[Theorems~3 and~4]{He26}, and we give no new proof of them. Before this paper, the rigorous numerical information on the limit was the lower bound $1.368$ stated in~\cite[Theorem~2]{AAB08} (complete proofs of $1.25$ are given in~\cite[Proposition~8]{AAB08} and~\cite[\S7.1.2]{FP18}), and the upper bounds $4$~\cite[Theorem~1]{AAB08} and $2.31$~\cite[\S7.1.1]{FP18}. The draft's numerics suggest a limit near $1.9$~\cite[\S1]{AAB08}. New here are the interval $[1.8939125,1.89585091]$ of width $1.94\cdot10^{-3}$ (Theorems~\ref{thm:lower} and~\ref{thm:upper}), the lower bound with an explicit $O(\log n/n)$ error at each finite $n$, and the strict inequality $C_n^{\rm R}<C_n^{\rm P}$ at every $n\ge2$. The exact comparison $C_n^{\rm R}\le C_n^{\rm P}$ strengthens the asymptotic one-sided statement sketched in~\cite[Proposition~12]{AAB08}. Also new are the order $1/n$ lower bound on the gap with constant $0.9175$, and the gap upper bound $O((\log n/n)^{1/4})$, which improves the rate $n^{-1/128}\log n$ of~\cite[Theorem~3]{He26}. A closed form for $c$ is not obtained; the rigorous enclosure of $c$ narrows from $[1.25,2.31]$ to an interval of width $1.94\cdot10^{-3}$. The convergence half of Aldous's question, and an algorithm that computes $c$ to any prescribed accuracy, are due to Z.~He~\cite[Theorems~4 and~5]{He26}.
+
+The lower bound evaluates a potential $U$, a cubic polynomial in the vertex distribution of component sizes, and checks a squared-gradient inequality for it on all partitions (Section~\ref{sec:lower}). The inequality reduces to one inequality between four positive reals, which is verified by interval arithmetic. The upper bound evaluates a purchasing rule that sees only the sizes of the two components on offer: a fluid-limit prefix along a certified piecewise affine path of component counts, followed by an additive-coalescent completion whose expected price is computed exactly (Section~\ref{sec:upper}). The ordering (Section~\ref{sec:order}) comes from three facts. A random-order buyer can repair any forest by buying bridges, at price at most one per missing merger. The penalized Poisson optimum can be simulated in random order by discounting its thresholds. The discount saves price at the rate stated in Theorem~\ref{thm:order}.
+
+\section{Policies, compensators and three comparison lemmas}\label{sec:prelim}
+
+Throughout, $\pi$ denotes a partition of $[n]$ into blocks (the vertex sets of the components of the purchased forest), $k(\pi)$ its number of blocks, $E(\pi)$ the set of cross edges (edges joining two blocks), and $\pi+e$ the partition obtained by merging the two blocks joined by $e\in E(\pi)$. For a function $\Phi$ on partitions put
+\[
+ Q\Phi(\pi)=\frac12\sum_{e\in E(\pi)}\big[\Phi(\pi)-\Phi(\pi+e)\big]_+^2 .
+\]
+
+\emph{Policies.} In the Poisson model let $\mathcal F_t$ be generated by the offers before time $t$, the decisions on them and an independent randomization variable. A policy accepts an offer at $(e,t,w)$ with probability $A_t(e,w)\in[0,1]$, where $A$ is $\mathcal F_t$-predictable. The accepted offers form a marked point process with compensator $A_t(e,w)\,dt\,dw$~\cite[Ch.~VIII, \S1]{Br81}. Hence for every nonnegative predictable $f$,
+\begin{equation}\label{eq:comp}
+ \E\sum_{\text{accepted }(e,t,w)}f_t(e,w)=\E\int_0^1\sum_e\int_0^\infty f_t(e,w)A_t(e,w)\,dw\,dt .
+\end{equation}
+In the random-order model give each edge an independent uniform timestamp $T_e$. Sorted timestamps are independent of the order and the prices, so a buyer can generate them as independent order statistics and reveal them one at a time; this does not change $C_n^{\rm R}$ (as in~\cite[\S3.1]{He26}). Given the history up to time $t$, the unseen edges have independent arrival times uniform on $(t,1]$ and independent uniform prices. So each unseen edge arrives at rate $1/(1-t)$, and~\eqref{eq:comp} holds with $\sum_e\int_0^\infty$ replaced by $\sum_{e\ \text{unseen}}(1-t)^{-1}\int_0^1$.
+
+\emph{Scaling.} The map $(t,w)\mapsto(st,w/s)$ preserves the unit-intensity Poisson process~\cite[\S2.1]{AAB08}. So the optimal tree price over a horizon $s$ is $1/s$ times the optimal price over a unit horizon, from every initial forest.
+
+\begin{lemma}[low prices first]\label{lem:bathtub}
+Let $A:[0,\infty)\to[0,1]$ be measurable with $r=\int A<\infty$, and $c\in\mathbb R$. Then $\int wA(w)\,dw\ge r^2/2$ and $\int(w-c)A(w)\,dw\ge-[c]_+^2/2$, with equality in both for $A=\mathbf 1_{[0,c_+]}$, $r=c_+$.
+\end{lemma}
+
+\begin{proof}
+$\int wA-\int_0^rw\,dw=\int(w-r)(A-\mathbf 1_{[0,r]})\,dw\ge0$ pointwise, since $\int(A-\mathbf 1_{[0,r]})=0$. Then $r^2/2-rc\ge-[c]_+^2/2$ for $r\ge0$.
+\end{proof}
+
+\begin{lemma}[completion; {\cite[Corollary~4]{AAB08}}, {\cite[Lemma~1]{He26}}]\label{lem:complete}
+In the Poisson model start from a forest with $k$ components and remaining time $r$. With remaining time $u$, accept every offer on a cross edge of price at most $4/(nu)$. This produces a spanning tree before the deadline almost surely, at expected price at most $4(k-1)/(nr)$. In particular $C_n^{\rm P}\le4(n-1)/n$.
+\end{lemma}
+
+\begin{proof}
+With block sizes $i_1,\dots,i_k$ we have $\sum_ai_a^2\le(n-k+1)^2+k-1$, so $|E(\pi)|=\frac12(n^2-\sum_ai_a^2)\ge\frac12(k-1)(2n-k)\ge n(k-1)/2$. Let $\theta=4/(nu)$ and $Z=P+4(k-1)/(nu)$, where $P$ is the price paid so far. Between mergers $4(k-1)/(nu)$ increases at rate $4(k-1)/(nu^2)=n(k-1)\theta^2/4$. Each cross edge yields acceptances at rate $\theta$ with mean price $\theta/2$, and each acceptance lowers $4(k-1)/(nu)$ by $\theta$. The drift of $Z$ is therefore $\theta^2\big(n(k-1)/4-|E(\pi)|/2\big)\le0$. Hence $\E P$ at remaining time $u$ is at most $4(k-1)/(nr)$, and monotone convergence gives the price bound. While $k\ge2$ the merger rate is at least $2(k-1)/u\ge2/u$, which is not integrable at $u=0$, so every merger occurs before the deadline almost surely.
+\end{proof}
+
+\begin{lemma}[subsolutions bound the Poisson price]\label{lem:sub}
+Let $\Phi\ge0$ be a function on partitions of $[n]$ with $\Phi(\{[n]\})=0$ and $Q\Phi\le\Phi$ everywhere. Then every Poisson policy started at $\pi_0$ that has a connected spanning subgraph at time $1$ almost surely has expected price at least $\Phi(\pi_0)$. In particular $C_n^{\rm P}\ge\Phi(\text{singletons})$.
+\end{lemma}
+
+\begin{proof}
+Fix $\epsilon>0$ and put $\psi(\pi,s)=\Phi(\pi)/(s+\epsilon)$, which is bounded. Let $P_t$ be the price paid by time $t$ and $S_t=P_t+\psi(\pi_t,1-t)$; we may assume $\E P_1<\infty$. By~\eqref{eq:comp}, with $r_t(e)=\int A_t(e,w)\,dw$ and $\Delta_e=\Phi(\pi_t)-\Phi(\pi_t+e)$,
+\[
+ \E S_1-S_0=\E\int_0^1\Big[\sum_{e\in E(\pi_t)}\Big(\int wA_t(e,w)\,dw-\frac{r_t(e)\Delta_e}{1-t+\epsilon}\Big)+\frac{\Phi(\pi_t)}{(1-t+\epsilon)^2}\Big]dt
+\]
+(acceptances on internal edges only add price). By Lemma~\ref{lem:bathtub} each summand is at least $-[\Delta_e]_+^2/(2(1-t+\epsilon)^2)$. So the integrand is at least $(\Phi-Q\Phi)(\pi_t)/(1-t+\epsilon)^2\ge0$. At time $1$ the graph is connected and $\psi(\pi_1,0)=0$, so $\E P_1\ge\Phi(\pi_0)/(1+\epsilon)$. Let $\epsilon\downarrow0$.
+\end{proof}
+
+\begin{lemma}[penalized Poisson problem]\label{lem:pen}
+Fix $\lambda>0$. Let $V(\pi,s)$ solve, for $s\ge0$,
+\begin{equation}\label{eq:hjb}
+ \partial_sV(\pi,s)=-H_\pi(V(\cdot,s)),\qquad H_\pi(V)=\frac12\sum_{e\in E(\pi)}\big[V(\pi)-V(\pi+e)\big]_+^2,\qquad V(\pi,0)=\lambda(k(\pi)-1).
+\end{equation}
+Thus $H_\pi(\Phi)=Q\Phi(\pi)$ for every function $\Phi$ on partitions.
+\begin{enumerate}
+\item[(i)] The system has a unique solution, $C^1$ in $s$, with $0\le V(\pi,s)\le\lambda(k(\pi)-1)$.
+\item[(ii)] For every Poisson policy over a horizon $s$ started at $\pi$, the expected price plus $\lambda(k_{\rm end}-1)$ is at least $V(\pi,s)$. With remaining time $u$, accepting exactly the offers on $e\in E(\pi_t)$ with price at most $a_e=[V(\pi_t,u)-V(\pi_t+e,u)]_+$ attains equality.
+\item[(iii)] $0\le V(\pi,s)-V(\pi+e,s)\le\lambda$ for all $\pi,e,s$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Solve by induction from coarse to fine partitions. $V(\{[n]\},\cdot)=0$; given continuous $V(\pi+e,\cdot)\ge0$, the scalar equation for $V(\pi,\cdot)$ has a locally Lipschitz right side, is nonincreasing, and has zero right side at value $0$. So its solution exists for all $s$ and stays in $[0,\lambda(k-1)]$.
+(ii) For $S_t=P_t+V(\pi_t,s-t)$, the computation in the proof of Lemma~\ref{lem:sub} with Lemma~\ref{lem:bathtub} and $\frac{d}{dt}V(\pi,s-t)=H_\pi(V)$ shows that $\E S_s-S_0\ge0$, with equality for the threshold rule. Since $S_s$ is the price plus the penalty, $V$ is the optimal value.
+(iii) This is the comparison in the proof of~\cite[Theorem~2]{He26}. From $\pi+e$, run an optimal policy for $\pi$ on the same offers, skipping purchases that are internal in the current partition. The resulting partition is always coarser, so the price and the final count are not larger. From $\pi$, run an optimal policy for $\pi+e$ in the same way. The graph of blocks of $\pi$ plus the bought edges, after adding $e$, has the components of the simulated run, so the final counts differ by at most one.
+\end{proof}
+
+\section{The lower bound}\label{sec:lower}
+
+For a partition $\pi$ let $p=p^\pi$ be the vertex distribution of component sizes: $p_i$ is the fraction of vertices in blocks of size $i$. Let $I,J,H,H'$ be independent with law $p$. With the constants of Theorem~\ref{thm:lower} and $a_0=1/50$ put
+\[
+ K_2(a,b)=\frac{c_2}{(a+b)^2},\qquad K_3(a,b,l)=\frac{c_3+27c_4\,abl/(a+b+l)^3}{(a+b+l)^2}\qquad(a,b,l>0),
+\]
+\[
+ U(p)=2\,\E[I^{-2}]-\E K_2(I,J)-\E K_3(I,J,H).
+\]
+$U$ is a cubic polynomial in the vector $p$; it is defined for every finitely supported probability $p$ on $(0,\infty)$ and is homogeneous of degree $-2$ under scaling of the sizes. At singletons $U=v$, and for the one-block partition $U=v/n^2$. For sizes $i,j>0$ and $h,l>0$ write
+\begin{gather*}
+ d=\frac1i+\frac1j-\frac1{i+j},\qquad X(h)=iK_2(i,h)+jK_2(j,h)-(i+j)K_2(i+j,h),\\
+ Y(h,l)=iK_3(i,h,l)+jK_3(j,h,l)-(i+j)K_3(i+j,h,l),
+\end{gather*}
+$Z(h,l)=\frac12(X(h)+X(l))+\frac32Y(h,l)$, and $G_{ij}(p)=2\big(d-\E Z(H,H')\big)$.
+
+\begin{lemma}[first-order drop]\label{lem:taylor}
+Let $e$ join blocks of sizes $i$ and $j$ of $\pi$, and $p'=p^{\pi+e}$. Then $|n(U(p)-U(p'))-G_{ij}(p)|\le2\kappa/n$.
+\end{lemma}
+
+\begin{proof}
+$p'=p-\ell/n$ with the signed measure $\ell=i\delta_i+j\delta_j-(i+j)\delta_{i+j}$, and $p(t)=p-t\ell/n$ is a probability vector for $t\in[0,1]$. Put $f(t)=U(p(t))$. The derivative of $U$ at $p$ in direction $\ell$ is $2d-2\E X(H)-3\E Y(H,H')=G_{ij}$, so $U(p)-U(p')=G_{ij}/n-\int_0^1(1-t)f''(t)\,dt$. Write $\ell=\sum_{r=1}^3\sigma_rs_r\delta_{s_r}$ with signs $\sigma_r$ and sizes $s_r$. Then
+\[
+ n^2f''(t)=-2\sum_{r,r'}\sigma_r\sigma_{r'}s_rs_{r'}K_2(s_r,s_{r'})-6\sum_lp_l(t)\sum_{r,r'}\sigma_r\sigma_{r'}s_rs_{r'}K_3(s_r,s_{r'},l).
+\]
+Since $ab/(a+b)^2\le\frac14$, $ab/(a+b+l)^2\le\frac14$ and $27abl\le(a+b+l)^3$, each of the nine terms is at most $c_2/4$ in the first sum and $(c_3+c_4)/4$ in the second. Hence $|f''|\le\frac9{2n^2}(c_2+3c_3+3c_4)=4\kappa/n^2$.
+\end{proof}
+
+\begin{lemma}[monotonicity]\label{lem:mono}
+For fixed $i,j,l>0$ the functions $h\mapsto X(h)$ and $h\mapsto Y(h,l)+a_0 X(h)$ are nonincreasing on $(0,\infty)$.
+\end{lemma}
+
+\begin{proof}
+If $k(a,h)$ satisfies $\partial_a\partial_h k\ge0$, then $g(a)=\partial_h k(a,h)$ is nondecreasing and $\partial_h[ik(i,h)+jk(j,h)-(i+j)k(i+j,h)]=ig(i)+jg(j)-(i+j)g(i+j)\le0$. For $K_2$, $\partial_a\partial_hK_2=6c_2(a+h)^{-4}\ge0$. For $k=K_3(\cdot,\cdot,l)+a_0 K_2$, put $s=a+h+l$ and $L=l/s$. A direct computation gives
+\[
+ s^4\partial_a\partial_h k=6c_3+27c_4L\Big[1-\frac{5(a+h)}s+\frac{30ah}{s^2}\Big]+\frac{6a_0 c_2}{(1-L)^4}\ \ge\ (1-L)^{-4}P(L),
+\]
+with $P(L)=6a_0 c_2+(1-L)^4[6c_3+27c_4L(5L-4)]$, using $ah\ge0$ and $a+h=(1-L)s$. Remark~\ref{rem:P} shows $P>0$ on $[0,1]$.
+\end{proof}
+
+\begin{remark}\label{rem:P}
+The script \nolinkurl{code/cubic_independent.py} expands $P$ exactly in rational arithmetic and certifies $P>0$ on $[0,1]$: all Bernstein coefficients are positive on the five subintervals $[0,\frac14]$, $[\frac14,\frac5{16}]$, $[\frac5{16},\frac38]$, $[\frac38,\frac12]$, $[\frac12,1]$ produced by its bisection, with minimum $2.2\cdot10^{-4}$. Also $P(0)=0.92619$ and $P(1)=0.04029$. The script also prints $U(\delta_1)=151513/80000$. Output: \nolinkurl{data/cubic_independent.txt}.
+\end{remark}
+
+\begin{lemma}[covariance]\label{lem:cov}
+For fixed $i,j$ and $H,H'$ independent with any finitely supported law on $(0,\infty)$,
+\[
+ \big(d-\E Z(H,H')\big)^2\le\E\Big[(d-Z(H,H'))^2-\frac{(1-3a_0)^2}4\big(X(H)-X(H')\big)^2\Big].
+\]
+\end{lemma}
+
+\begin{proof}
+Write $Z=A+B$ with $A=\frac{1-3a_0}2(X(H)+X(H'))$ and $B=\frac32[Y(H,H')+a_0(X(H)+X(H'))]$. Then $\E(d-Z)^2=(d-\E Z)^2+\Var A+\Var B+2\Cov(A,B)$ and $\Var A=\frac{(1-3a_0)^2}4\E(X(H)-X(H'))^2$. By symmetry of $Y$, $\Cov(X(H)+X(H'),B)=3\Cov\big(X(H),Y(H,H')+a_0 X(H)\big)$, since $X(H)$ and $X(H')$ are independent. Conditionally on $H'$ both $X(H)$ and $Y(H,H')+a_0 X(H)$ are nonincreasing in $H$ (Lemma~\ref{lem:mono}). Chebyshev's association inequality~\cite[Theorem~2.14]{BLM13}, $2\Cov(f(H),g(H))=\E[(f(H)-f(\tilde H))(g(H)-g(\tilde H))]\ge0$ for an independent copy $\tilde H$, then shows the conditional covariance is nonnegative. The conditional mean of $X(H)$ does not depend on $H'$. Hence $\Cov(A,B)\ge0$ because $1-3a_0>0$.
+\end{proof}
+
+\begin{proposition}[four-size inequality]\label{prop:four}
+For all positive reals $z_1,z_2,z_3,z_4$ the sum over the six choices of an endpoint pair $\{a,b\}\subset\{1,2,3,4\}$, with $(i,j)=(z_a,z_b)$ and spectators $\{h,l\}=\{z_c,z_d\}$ the other two, of
+\[
+ i^{-2}+j^{-2}-K_2(i,j)-\tfrac12\big[K_3(i,j,h)+K_3(i,j,l)\big]-\big(d-Z(h,l)\big)^2+\tfrac{(1-3a_0)^2}4\big(X(h)-X(l)\big)^2
+\]
+is nonnegative.
+\end{proposition}
+
+\begin{proof}
+This is a computer-assisted proof; see Remark~\ref{rem:four}. The sum $S(z)$ is symmetric under permutations and homogeneous of degree $-2$. So it suffices to take $z_1\le z_2\le z_3\le z_4$, divide by the second smallest, and write the sizes as $x,1,1/y,1/(yz)$ with $(x,y,z)\in(0,1]^3$. Clearing the reciprocals as described in Remark~\ref{rem:four} writes $z_2^2S$ as one rational expression in $(x,y,z)$ whose denominators are at least $1$ on $[0,1]^3$. Interval arithmetic on this expression over a finite cover of $[0,1]^3$ by boxes shows that it is nonnegative.
+\end{proof}
+
+\begin{remark}\label{rem:four}
+The program \nolinkurl{code/hu23_quartet.cpp}, run as \texttt{hu23\_quartet 100000 33575 cov 14765 5170 2000}, encloses $z_2^2S$ and its three partial derivatives on boxes, using integer interval endpoints in units of $2^{-40}$ with outward rounding. In each divided difference every reciprocal is normalized by the largest size involved. For example $Y(h,l)/i=f(\sigma_i)/(i+h+l)^2+[\gamma f(\sigma_j)+c_4\sigma_{i+j}\xi]/(j+h+l)^2$ with $f(\sigma)=c_3+c_4\sigma$, $\sigma_a=27ahl/(a+h+l)^3$, $\gamma=\frac{j(i+j)-(h+l)^2}{(i+j+h+l)^2}$ and $\xi=\frac j{T}(1+\eta+\eta^2)-\eta^2$, $T=j+h+l$, $\eta=T/(i+j+h+l)$. So every denominator stays at least $1$ and the expression extends continuously to the closed cube. A box is accepted if the direct enclosure or the mean-value enclosure about its midpoint is nonnegative. If a partial derivative has constant sign, the box is reduced to its minimizing face; otherwise it is bisected. Interval enclosures of one fixed rational expression are valid on boxes meeting the faces, so no separate face formulas are needed. The run visits $1{,}122{,}621$ boxes, accepts $561{,}311$, has maximal depth $24$, never uses the face reduction (it reports $0$ face reductions), and takes about $35$\,s; the output is \nolinkurl{data/hu23_cubic.txt}. The script \nolinkurl{code/identity_check.py} verifies symbolically that the expression enclosed by \nolinkurl{hu23_quartet.cpp} equals $z_2^2S$ as a rational function of $(x,y,z)$: it transcribes the function \texttt{slack} of the program into exact arithmetic in $\mathbb Q(x,y,z)$ and finds the difference to the definition above to be $0$, separately for each of the six endpoint pairs (\nolinkurl{data/identity_check.txt}). In addition, \nolinkurl{code/cubic_independent.py} evaluates $S$ from the definitions above in exact rational arithmetic at $600$ points of the cube, including ratios down to $2^{-30}$, and the harness \nolinkurl{code/cubic_harness.cpp} checks that each of these $600$ exact values lies in the corresponding point enclosure (\nolinkurl{data/cubic_harness.txt}). The smallest exact value of $z_2^2S$ found is $6.9\cdot10^{-4}$, and at four equal sizes it is $7.49\cdot10^{-4}$.
+\end{remark}
+
+\begin{lemma}[squared-gradient bound]\label{lem:grad}
+For every finitely supported probability $p$ on $(0,\infty)$, $\frac14\E[G_{IJ}(p)^2]\le U(p)$. In particular $U\ge0$.
+\end{lemma}
+
+\begin{proof}
+Average Proposition~\ref{prop:four} over four independent sizes with law $p$. By exchangeability each of the six terms has expectation $U(p)-\E[(d-Z(H,H'))^2-\frac{(1-3a_0)^2}4(X(H)-X(H'))^2]$, where $(i,j)=(I,J)$. Lemma~\ref{lem:cov}, applied conditionally on $(I,J)$, bounds the subtracted expectation from below by $\E(d-\E[Z\mid I,J])^2=\frac14\E G_{IJ}^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+Let $U(\pi)=U(p^\pi)$ and $G_e=G_{ij}(p^\pi)$ for $e\in E(\pi)$ joining blocks of sizes $i,j$. Each ordered pair of vertices in different blocks is one ordered pair counted in $n^2\E G_{IJ}^2$, so $\sum_{e\in E(\pi)}G_e^2\le\frac{n^2}2\E G_{IJ}^2$. By Lemma~\ref{lem:grad}, $\frac12\sum_e(G_e/n)^2\le U(\pi)$. Lemma~\ref{lem:taylor} gives $[U(\pi)-U(\pi+e)]_+\le|G_e|/n+2\kappa/n^2$. With the triangle inequality in $\ell^2(E(\pi))$ and $|E(\pi)|\le n^2/2$,
+\begin{equation}\label{eq:QU}
+ \sqrt{QU(\pi)}\le\sqrt{U(\pi)}+\kappa/n .
+\end{equation}
+Put $w=v/n^2$, $a=\kappa/n$, $y(z)=\int_w^z\frac{ds}{2(\sqrt s+a)}$ for $z\ge w$, $y=0$ for $z<w$, and $\phi=y^2$. Then $\phi$ is nondecreasing, $\phi'(z)(\sqrt z+a)=y(z)=\sqrt{\phi(z)}$ for $z\ge w$, and
+\[
+ \phi''(z)=\frac{1-y(z)/\sqrt z}{2(\sqrt z+a)^2}\ge0\qquad(z>w),
+\]
+since $y(z)\le\int_0^z\frac{ds}{2\sqrt s}=\sqrt z$. As $\phi'(w)=0$, $\phi$ is convex on $\mathbb R$. Let $\Phi=\phi\circ U$. Convexity and monotonicity give $[\phi(x)-\phi(x')]_+\le\phi'(x)[x-x']_+$, hence by~\eqref{eq:QU}, for $U(\pi)\ge w$,
+\[
+ Q\Phi(\pi)\le\phi'(U)^2\,QU\le\phi'(U)^2(\sqrt U+a)^2=\phi(U)=\Phi(\pi),
+\]
+and $Q\Phi(\pi)=0$ if $U(\pi)<w$. Also $\Phi\ge0$, and $\Phi=\phi(w)=0$ for the one-block partition. Lemma~\ref{lem:sub} gives $C_n^{\rm P}\ge\phi(v)$. With $s=r^2$,
+\[
+ y(v)=\int_{\sqrt w}^{\sqrt v}\frac{r\,dr}{r+a}=\sqrt v-\sqrt w-a\log\frac{\sqrt v+a}{\sqrt w+a},
+\]
+which is the bracket in the theorem.
+\end{proof}
+
+\section{The upper bound}\label{sec:upper}
+
+Fix an integer $K\ge2$. A block of size $s$ has class $\min(s,K)$. Write $x_i$ for the number of blocks of size $i$ divided by $n$ ($i<K$), $x_K$ for the number of blocks of size at least $K$ divided by $n$, $p_i=ix_i$ ($i<K$) and $p_K=1-\sum_{i<K}p_i$. The domain is $\mathcal D=\{x\ge0:\sum_{i<K}ix_i\le1\}$. Types are pairs $\alpha=\{i,j\}$, $1\le i\le j\le K$, $i<K$. For a type put
+\[
+ h_\alpha(x)=\frac{p_ip_j}{1+\mathbf 1_{i=j}},\qquad \delta_\alpha=e_{\min(i+j,K)}-e_i-e_j\quad(\delta_{\{i,K\}}=-e_i).
+\]
+A \emph{schedule} is a sequence of states $y^0=e_1,y^1,\dots,y^S\in\mathcal D$ with $y^s=y^{s-1}+\sum_\alpha f^s_\alpha\delta_\alpha$ for fluxes $f^s_\alpha\ge0$, such that $h_\alpha(y^{s-1})>0$ and $h_\alpha(y^s)>0$ whenever $f^s_\alpha>0$. Write $y^s(\upsilon)=(1-\upsilon)y^{s-1}+\upsilon y^s$ for $\upsilon\in[0,1]$; then $p_K$ is nondecreasing along the schedule. Define
+\[
+ E_s=\frac12\sum_\alpha(f^s_\alpha)^2\int_0^1\frac{d\upsilon}{h_\alpha(y^s(\upsilon))}\le\bar E_s:=\frac14\sum_\alpha(f^s_\alpha)^2\Big(\frac1{h_\alpha(y^{s-1})}+\frac1{h_\alpha(y^s)}\Big),
+\]
+where the inequality holds because $1/h_\alpha$ is the reciprocal of a product of positive affine functions, which is convex. Define $\mu_0=0$ and $\mu_s=\mu_{s-1}/(1+D_s)+B_s$ with
+\[
+ D_s=\sum_{i<K}\frac{f^s_{\{i,K\}}\,iK}{(K+i)\,p_K(y^s)},\qquad B_s=\sum_{i\le j<K,\ i+j\ge K}\frac{f^s_{\{i,j\}}}{i+j}
+\]
+($D_s=0$ if there is no flux of type $\{i,K\}$). Finally put $\bar x=\sum_{i\le K}y^S_i$, $\bar m=\sum_{i<K}y^S_i/i+\min(\mu_S,y^S_K/K)$, assume $2\bar m>\bar x^2$, and let
+\[
+ \Lambda_c=\int_0^1\sqrt{2\bar m-\bar x^2+3\bar x^2u^2}\,du .
+\]
+
+\begin{proposition}\label{prop:schedule}
+For every schedule, $\limsup_nC_n^{\rm P}\le\big(\sum_{s=1}^S\sqrt{E_s}+\Lambda_c\big)^2\le\big(\sum_s\sqrt{\bar E_s}+\Lambda_c\big)^2$.
+\end{proposition}
+
+The policy has two phases. Let $l_s=\sqrt{E_s}$ and $\Lambda=\sum_sl_s+\Lambda_c$, and give segment $s$ the calendar duration $\tau_s=l_s/\Lambda$ (omit segments with $l_s=0$) and the completion phase the duration $\tau_c=\Lambda_c/\Lambda$. During segment $s$, at internal time $\upsilon=(t-t_{s-1})/\tau_s$, accept an offer on an edge between blocks whose classes form the type $\alpha$ when its price is at most $a_\alpha(\upsilon)/(n\tau_s)$, where $a_\alpha(\upsilon)=f^s_\alpha/h_\alpha(y^s(\upsilon))$; reject all other offers. In the completion phase follow the additive rule of Lemma~\ref{lem:additive} with a deterministic clock.
+
+\begin{lemma}[fluid limit of the prefix]\label{lem:fluid}
+Let $X^n$ be the normalized class counts and let $m^n_L$ be $n^{-1}$ times the sum of $1/\text{size}$ over the blocks of size at least $K$. At the end of the prefix, $\E\|X^n-y^S\|_1\to0$, $\limsup_n\E m^n_L\le\min(\mu_S,y^S_K/K)$, and the expected price of segment $s$ tends to $E_s/\tau_s$.
+\end{lemma}
+
+\begin{proof}
+We argue segment by segment, by induction, in internal time. Suppose $\E\|X^n(0)-y^{s-1}\|_1\to0$. A type $\alpha$ with $i\ne j$ has exactly $n^2p_ip_j$ eligible vertex pairs, and the type $\{i,i\}$ has $n^2(p_i^2-ip_i/n)/2$; so the eligible count is $n^2H^n_\alpha$ with $|H^n_\alpha-h_\alpha(X^n)|\le K/(2n)$. Offers below the threshold arrive on each pair at rate $a_\alpha(\upsilon)/n$ per unit internal time. So mergers of type $\alpha$ occur at rate $nH^n_\alpha a_\alpha(\upsilon)$ and move $X^n$ by $\delta_\alpha/n$. Hence $X^n(\upsilon)=X^n(0)+\int_0^{\upsilon}\sum_\alpha H^n_\alpha a_\alpha\delta_\alpha\,du+\mathcal M^n(\upsilon)$ with a martingale $\mathcal M^n$. Each coordinate of a jump is at most $2/n$ in absolute value and there are at most $n-1$ jumps, so Doob's inequality gives $\E\sup_\upsilon \|\mathcal M^n\|_1\le4K/\sqrt n$. The field $F(\upsilon,x)=\sum_\alpha h_\alpha(x)a_\alpha(\upsilon)\delta_\alpha$ is Lipschitz on $\mathcal D$ because $a_\alpha$ is bounded ($h_\alpha(y^s(\upsilon))$ is bounded below on $[0,1]$). Also $F(\upsilon,y^s(\upsilon))=\sum_\alpha f^s_\alpha\delta_\alpha=\frac{d}{d\upsilon}y^s(\upsilon)$. Gronwall's inequality gives $\E\sup_\upsilon \|X^n(\upsilon)-y^s(\upsilon)\|_1\to0$; this is the method of Kurtz~\cite{Kur70}, applied to pooled size classes as in~\cite[\S4.2]{He26}. The expected price of the segment is $\tau_s^{-1}\E\int_0^1\sum_\alpha H^n_\alpha a_\alpha^2/2\,d\upsilon$, which tends to $\tau_s^{-1}\frac12\sum_\alpha\int_0^1h_\alpha(y^s)a_\alpha^2\,d\upsilon=E_s/\tau_s$ by bounded convergence.
+
+For $m^n_L$: a merger of type $\{i,j\}$ with $i+j\ge K$, $i,j<K$, raises $nm^n_L$ by $1/(i+j)$. A class-$i$ block ($i<K$) merging with a block of size $J\ge K$ lowers it by $i/(J(J+i))$, and blocks of size $\ge K$ never merge with each other in the prefix. A block of size $J$ meets class-$i$ vertices in $Jnp^n_i$ pairs, so absorptions lower $\E m^n_L$ at rate
+\[
+ \E\Big[\sum_ia_{\{i,K\}}p^n_i\,i\,\frac1n\sum_J\frac1{J+i}\Big]\ \ge\ \sum_ia_{\{i,K\}}\frac{iK}{K+i}\,\E[p^n_im^n_L],
+\]
+because $J/(J+i)\ge K/(K+i)$. Since $m^n_L\le1/K$ and $p^n_i\to p_i(y^s(\upsilon))$ in $L^1$, we get $\E[p^n_im^n_L]\ge p_i(y^s(\upsilon))\E m^n_L-o(1)$. Using $a_{\{i,K\}}p_i=f^s_{\{i,K\}}/p_K$ and $p_K(y^s(\upsilon))\le p_K(y^s)$, the function $g(\upsilon)=\E m^n_L$ satisfies $g'\le\beta-D_sg+o(1)$, where $\int_0^1\beta=B_s+o(1)$. So $g(1)\le e^{-D_s}g(0)+B_s+o(1)\le g(0)/(1+D_s)+B_s+o(1)$. Induction over segments, and $m^n_L\le X^n_K/K$, prove the claim.
+\end{proof}
+
+\begin{lemma}[additive completion]\label{lem:additive}
+Start the Poisson model from a forest with $k_0$ blocks and $R_0=\sum_{\rm blocks}1/\text{size}$. Let $z(t)$ be a deterministic increasing clock with derivative $\zeta(t)>0$ and $z\to\infty$ at the end of the phase. Accept an offer between blocks of sizes $i$ and $j$ when its price is at most $(1/i+1/j)\zeta(t)/n$. In internal time $z$, $k-1$ is a pure death process with rate $k-1$, so a tree is formed almost surely. With $r=e^{-z}$, $b=k_0-1$, $B=b(b-1)$ and $A=(nR+k(k-2))/(2n^2)$, the expected price is $\int_0^\infty\zeta\,\E A(z)\,dz$ (with $\zeta$ as a function of $z$), where
+\[
+ \E A(z)=\frac r{2n^2}\Big(nR_0+b-1-\frac B2+\frac{3Br}2\Big).
+\]
+\end{lemma}
+
+\begin{proof}
+Per unit internal time two blocks of sizes $i,j$ merge at rate $ij(1/i+1/j)/n=(i+j)/n$, and $\sum_{a<b}(i_a+i_b)=(k-1)n$. The price rate per unit calendar time is $\zeta^2\sum_{a<b}i_ai_b(1/i_a+1/i_b)^2/(2n^2)=\zeta^2A$, because $\sum_{a<b}(i_a+i_b)^2/(i_ai_b)=nR+k(k-2)$. With $\nu=k-1$ we have $\E\nu=br$ and $\E\nu(\nu-1)=Br^2$. A merger changes $R$ by $-(1/i+1/j-1/(i+j))$, so $\frac{d}{dz}\E R=-\E R+\E(3k-k^2)/(2n)=-\E R+(2-Br^2)/(2n)$. Hence $\E R=rR_0+(1-r)/n-Br(1-r)/(2n)$. Substituting this and $\E k(k-2)=Br^2+br-1$ gives the formula.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:schedule}]
+By Lemma~\ref{lem:fluid}, at the end of the prefix $k_0/n\to\bar x$ in $L^1$, $\E[k_0(k_0-1)]/n^2\to\bar x^2$, and $\limsup\E R_0/n\le\bar m$. Let $\bar A(z)=\frac r2(\bar m-\frac{\bar x^2}2+\frac{3\bar x^2r}2)$. Then $\bar A\ge r(2\bar m-\bar x^2)/4>0$ and $\int_0^\infty\sqrt{\bar A}\,dz=\Lambda_c$ (substitute $r=u^2$). Choose the clock with $dz/dt=\zeta=\Lambda_c/(\tau_c\sqrt{\bar A(z)})$; it runs from $0$ to $\infty$ in calendar time $\tau_c$. By Lemma~\ref{lem:additive} and conditioning on the prefix, the completion price is $\int\zeta\,\E A_n(z)\,dz$ with $\E A_n(z)\le\frac r2(1+1+\frac32)$, and $\limsup_n\E A_n(z)\le\bar A(z)$. Since $\zeta\,\E A_n\le Cr^{1/2}$, dominated convergence gives $\limsup\le\int\zeta\bar A=\Lambda_c^2/\tau_c$. With Lemma~\ref{lem:fluid}, the total is at most $\sum_sl_s^2/\tau_s+\Lambda_c^2/\tau_c=\Lambda^2$. A spanning tree is formed almost surely, so $C_n^{\rm P}$ is at most the expected price.
+\end{proof}
+
+\begin{remark}[the certified schedule]\label{rem:policy}
+Theorem~\ref{thm:upper} applies Proposition~\ref{prop:schedule} with $K=768$ and $S=40\cdot56=2240$ segments. The file \nolinkurl{data/hu23_policy768.tsv} has $40$ rows of $768$ integer scores $\sigma_{r,i}$ in units of $10^{-7}$. In each of the $56$ segments of row $r$, with vertex masses $P_i=10^{15}p_i(y^{s-1})$ (integers), the flux of type $\{i,j\}$ is
+\[
+ 10^{15}f^s_{\{i,j\}}=\Big\lfloor\frac{6\,P_iP_j\,\Delta_{r,ij}}{(1+\mathbf 1_{i=j})\,10^{22}\cdot40\cdot56}\Big\rfloor,\qquad \Delta_{r,ij}=(\sigma_{r,i}+\sigma_{r,j}-\sigma_{r,\min(i+j,K)})_+ .
+\]
+The rule that generated the scores plays no role in the proof. For reproducibility: $\sigma_{r,K}=0$, and for $i<K$, $\sigma_{r,i}$ is $10^7\big(\frac1i-i\sum_jp_jK_2(i,j)-0.975\,i\sum_{j,k}p_jp_kK_3(i,j,k)\big)$ rounded to an integer, with $K_2,K_3$ as in Section~\ref{sec:lower}; this is $i/2$ times the partial derivative of the potential $U$ of Section~\ref{sec:lower} in $p_i$, with its cubic part multiplied by $0.65$. Here $p_j$ ($j<K$) are the vertex masses at the start of row $r$ along the same schedule computed in floating point with unfloored fluxes, the pooled class gets mass $0$, and the first row uses $p=\delta_1$. The program \nolinkurl{code/hu23_policy_prefix.cpp} computes the schedule in exact integer arithmetic. It checks that every state is in $\mathcal D$ and that both end supplies are positive for every positive flux. It rounds each summand of $\bar E_s$ and each $\sqrt{\bar E_s}$ upward, $D_s$ downward and $B_s$ upward, and finds $\sum_s\sqrt{\bar E_s}\le1.308472942405$. The program \nolinkurl{code/hu23_policy_tail.py} bounds $\Lambda_c\le0.068426074003$ by the trapezoid rule on $2048$ intervals (an upper bound, as the integrand is convex) with upward-rounded square roots, and checks $2\bar m>\bar x^2$. Squaring the sum gives $1.89585091$ after upward rounding (\nolinkurl{data/hu23_policy768.txt}; the prefix run takes $8$\,s). As an independent check, \nolinkurl{code/policy_float.cpp}, written from the formulas of this section with unfloored fluxes, gives $1.8958485$ with the trapezoid bound and $1.8958354$ with $E_s$ computed by Gauss--Legendre quadrature (\nolinkurl{data/policy_float_768.txt}). The score table \nolinkurl{data/hu23_policy768.tsv} (SHA-256: \texttt{494b67f465cc3060\-6e47039c19\-5f3932e8b417\-1eacefeb912d\-9aa19ff594b56d}) is the only input of the certificate of Theorem~\ref{thm:upper}; all other files in \nolinkurl{data/} are outputs and can be regenerated with the commands in \nolinkurl{code/README.md}.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+Proposition~\ref{prop:schedule} and Remark~\ref{rem:policy}.
+\end{proof}
+
+\section{The two offer models}\label{sec:order}
+
+\begin{lemma}[bridge repair; cf.\ {\cite[\S3.1]{He26}}, {\cite[Lemma~16]{AAB08}}]\label{lem:augment}
+Fix any random-order policy that buys a forest (the shadow). The physical buyer buys every shadow purchase. When the shadow rejects an edge $e$, the buyer buys $e$ if $e$ is a bridge of the graph $\Gamma$ formed by the physical purchases and all edges not yet examined (including $e$). The physical purchases form a spanning tree, and their total price is at most the shadow price plus $k-1$, where $k$ is the number of components of the final shadow forest.
+\end{lemma}
+
+\begin{proof}
+$\Gamma$ starts as $K_n$ and loses only non-bridges, so it stays connected; at the end it is the physical graph. A bought bridge $f$ cannot lie on a cycle of physical purchases. When $f$ was bought, every later purchase was still unexamined and so in $\Gamma$, and a cycle through $f$ would contradict that $f$ was a bridge. A cycle of shadow purchases is impossible. Hence the physical graph is a spanning tree with $n-1$ edges, of which $n-k$ are shadow purchases, and each of the $k-1$ others costs at most $1$.
+\end{proof}
+
+The repair rule is the forced-purchase rule of~\cite[\S3.1]{He26}; what is new here is the exact accounting of its cost by the shadow's final component count.
+
+Let $W=V(\text{singletons},1)$ for Lemma~\ref{lem:pen} with $\lambda=1$, and let $a_e(t)\in[0,1]$ be the optimal thresholds of Lemma~\ref{lem:pen}(ii). They depend only on $t$ and the current partition, and vanish on internal edges.
+
+\begin{lemma}[discounted thresholds]\label{lem:coupling}
+In the random-order model let the shadow accept $e$, arriving at time $t$ with price $\rho$, if $\rho\le b_e(t)=a_e(t)e^{-\Lambda_e(t)}$, where $a_e$ is evaluated at the shadow's partition and $\Lambda_e(t)=\int_0^ta_e(s)\,ds$ along the shadow's path. Then the shadow's sequence of accepted times and labels has the same law as the sequence of accepted times and labels of the optimal penalized Poisson policy. Its expected price is $\E[\text{Poisson price}]-\frac12\E\int_0^1\sum_ea_e(t)^2(1-e^{-\Lambda_e(t)})\,dt$, with the expectation under this common law.
+\end{lemma}
+
+\begin{proof}
+Fix a history $h=((t_1,e_1),\dots,(t_m,e_m))$, $0<t_1<\dots<t_m<1$; it determines $a_e$ and $\Lambda_e$ as deterministic functions, with $\Lambda_{e_r}(1)=\Lambda_{e_r}(t_r)$. In random order each edge has one independent uniform point (timestamp, price) in $[0,1]^2$. The shadow history equals $h$ exactly when the point of $e_r$ lies at time $t_r$ below $b_{e_r}(t_r)$ for each $r$, and every other point avoids its region $\{(t,\rho):\rho\le b_e(t)\}$, whose area is $\int_0^1b_e=1-e^{-\Lambda_e(1)}$. So the density of $h$ is $\prod_ra_{e_r}(t_r)e^{-\Lambda_{e_r}(t_r)}\prod_{e\ne e_r}e^{-\Lambda_e(1)}=\prod_ra_{e_r}(t_r)\exp(-\sum_e\Lambda_e(1))$. In the Poisson model the history equals $h$ exactly when the process of $e_r$ has a point at time $t_r$ below $a_{e_r}(t_r)$ and none below $a_{e_r}$ before, and every other edge has no point below $a_e$. This gives the same density. Given $h$, the accepted prices are uniform on $[0,b_{e_r}(t_r)]$ and on $[0,a_{e_r}(t_r)]$ respectively. So the difference of expected prices is $\frac12\E\sum_ra_{e_r}(t_r)(1-e^{-\Lambda_{e_r}(t_r)})$, and the compensator of the history, $a_e(t)\,dt$, gives the stated integral.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:order}(a)]
+Apply Lemma~\ref{lem:augment} to the shadow of Lemma~\ref{lem:coupling}. The final number of shadow components has the same law as in the Poisson policy, so
+\begin{equation}\label{eq:saving}
+ C_n^{\rm R}\le W-\Sigma,\qquad \Sigma=\frac12\E\sum_e\int_0^1a_e(t)^2\big(1-e^{-\Lambda_e(t)}\big)\,dt .
+\end{equation}
+Next, $W\le C_n^{\rm P}-(n-1)e^{-2M}$. Run any Poisson tree policy in shadow and buy only its purchases of price at most $1$. Omitting $m$ purchases leaves at most $m+1$ components, so the penalized price is smaller by at least the total excess over $1$ of the omitted prices. On the event that no edge receives an offer of price at most $2$, of probability $e^{-2M}$, this excess is at least $n-1$.
+
+With $g(x)=\int_0^x\sqrt{1-e^{-s}}\,ds$ we have $\frac{d}{dt}g(\Lambda_e)=a_e\sqrt{1-e^{-\Lambda_e}}$. By Cauchy--Schwarz in $t$, $\int_0^1a_e^2(1-e^{-\Lambda_e})\,dt\ge F(\Lambda_e(1))$. Since $F=g^2$ is convex and increasing, Jensen's inequality over edges and histories gives $\Sigma\ge\frac M2F(\E N/M)$, where $N$ is the number of purchases of the Poisson policy and $\E N=\E\sum_e\Lambda_e(1)$ because $a_e(t)\,dt$ is the compensator of its purchases. The penalty alone is $n-1-N$, so $\E N\ge n-1-W\ge n-1-C_n^{\rm P}>n-5$ by Lemma~\ref{lem:complete}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:order}(b)]
+Let $\rho(t)=\E\sum_ea_e(t)^2/2$ be the expected price rate of the optimal penalized policy. With $V$ from~\eqref{eq:hjb}, $G(t,\pi)=H_\pi(V(\cdot,1-t))$ is $C^1$ in $t$. Moreover $\partial_tG=\nabla H_\pi\cdot H(V)=\sum_ea_e\big(H_\pi(V)-H_{\pi+e}(V)\big)$, which is minus the jump drift $\sum_ea_e(G(t,\pi+e)-G(t,\pi))$. So $G(t,\pi_t)$ is a martingale and $\rho$ is constant. Since $\int_0^1\rho=\E[\text{price}]\le W\le C_n^{\rm P}$, we get $\rho\le C_n^{\rm P}$. By Cauchy--Schwarz, $\Lambda_e(t)^2\le t\int_0^ta_e^2$, so $\E\sum_e\Lambda_e(t)^2\le2C_n^{\rm P}t^2$.
+
+For $n>5$ let $b_n=(n-5)/M$, $z_n=\frac23b_n^{3/2}$ and $Y(t)=\sum_e\E g(\Lambda_e(t))/(Mz_n)$. Jensen and $\E N>n-5$ give $Y(1)\ge g(b_n)/z_n\to1$. From $g(x)\le\frac23x^{3/2}$ and the power-mean inequality, $Y(t)\le A_nt^{3/2}$ with $A_n=(2C_n^{\rm P}M/(n-5)^2)^{3/4}$, so $\limsup A_n\le\bar u^{3/4}$. Jensen over histories and edges in $\Sigma$ gives $\Sigma\ge\frac{Mz_n^2}2\int_0^1Y'(t)^2\,dt$. Fix $b\in(0,1)$ and $w(t)=\sqrt{\min(t,b)}$. Integration by parts gives $\int_0^1wY'=\sqrt b\,Y(1)-\int_0^b\frac{Y(t)}{2\sqrt t}dt\ge\sqrt b\,Y(1)-A_nb^2/4$, and $\int_0^1w^2=b-b^2/2$. Cauchy--Schwarz then gives $\int Y'^2\ge(\sqrt bY(1)-A_nb^2/4)_+^2/(b-b^2/2)$. Since $nMz_n^2/2=\frac29n(n-5)^3/M^2\to\frac89$,
+\[
+ \liminf_nn(C_n^{\rm P}-C_n^{\rm R})\ge\frac89\cdot\frac{(\sqrt b-\bar u^{3/4}b^2/4)^2}{b-b^2/2},
+\]
+which at $b=\frac15$ is $\frac{80}{81}(1-\bar u^{3/4}/(20\sqrt5))^2$. With $\bar u\le1.89585091$ (Theorem~\ref{thm:upper}) this is at least $0.917580$ (Remark~\ref{rem:const}). Without Theorem~\ref{thm:upper}, using only $\bar u\le4$ (Lemma~\ref{lem:complete}), the same argument with $b=0.0578$ gives $\liminf_n n(C_n^{\rm P}-C_n^{\rm R})\ge0.897$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:order}(c)]
+Let $v_n=\log(2n)/n$, $L=v_n^{-1/4}\in[1,n]$ and $\theta=v_n^{1/4}$. Let $V_L(\pi,r)$ be the value $V(\pi,r)$ of Lemma~\ref{lem:pen} with $\lambda=L/n$, and $g_e=n(V_L(\pi,r)-V_L(\pi+e,r))\in[0,L]$. Then $\partial_rV_L=-A(r,\pi)$ with $A=\sum_eg_e^2/(2n^2)$.
+
+\emph{Lower bound for random order.} Fix a random-order tree policy and put $r(t)=1-t+2\theta\sqrt{1-t}$ and $\eta(t)=\theta/\sqrt{1-t}$, so that $r'=-(1+\eta)$. Let $Y_t=P_t+V_L(\pi_t,r(t))$. Then $Y_0=V_L(\text{singletons},1+2\theta)$, and $Y_1=P_1$ since the final graph is connected. The deterministic part of the drift of $Y$ is $(1+\eta)A(r(t),\pi_t)$. An acceptance of $e$ at price $\rho$ changes $Y$ by $\rho-g_e/n$. By Lemma~\ref{lem:bathtub}, with $g_e/n\le1$, the expected jump rate is at least $-B_\pi(t)$, where $B_\pi(t)=\sum_{e\ \text{unseen}}g_e^2/(2n^2(1-t))$ (with $g_e$ at $(r(t),\pi)$). Hence
+\[
+ C_n^{\rm R}\ge V_L(\text{singletons},1+2\theta)-\int_0^1\E\max_\pi\big[B_\pi(t)-(1+\eta)A(r(t),\pi)\big]_+\,dt,
+\]
+the maximum being over all partitions of $[n]$. Fix $t\le1-1/n$ and $\pi$. Then $B_\pi(t)$ is a sum of independent terms $\xi_eg_e^2/(2n^2(1-t))$ with $\xi_e\sim$ Bernoulli$(1-t)$. Its mean is $A$, each centered term is at most $\beta=L^2/(2n^2(1-t))$, and the variance is at most $\sigma^2=L^2A/(2n^2(1-t))$. Bernstein's inequality~\cite[\S2.8]{BLM13}, $\Pb(B-A\ge s)\le\exp(-s^2/(2(\sigma^2+\beta s/3)))$, gives $\Pb(B-A\ge\sqrt{2\sigma^2x}+\frac23\beta x)\le e^{-x}$. There are at most $n^n$ partitions; take $x=n\log(2n)+z$. Using $\sqrt{2\sigma^2x}\le\eta A+L^2x/(4\eta n^2(1-t))$, with probability at least $1-e^{-z}$ every $\pi$ satisfies
+\[
+ B_\pi-(1+\eta)A\le\frac{L^2}{1-t}\Big(\frac1{4\eta}+\frac13\Big)\Big(v_n+\frac z{n^2}\Big).
+\]
+Integrating the tail in $z$ and using $v_n+n^{-2}\le2v_n$ gives $\E\max_\pi[\cdot]_+\le L^2v_n\big(\frac1{2\theta\sqrt{1-t}}+\frac2{3(1-t)}\big)$, whose integral over $[0,1-1/n]$ is at most $L^2v_n(\frac1\theta+\frac23\log n)$. For $t>1-1/n$, $\max_\pi B_\pi\le L^2\#\{\text{unseen}\}/(2n^2(1-t))$ has mean at most $L^2/4$. So the error is at most $L^2v_n(\frac1\theta+\frac23\log n)+\frac{L^2}{4n}$.
+
+\emph{Upper bound for Poisson offers.} Over the horizon $1+2\theta+4/L$, run the optimal penalized policy for time $1+2\theta$ and then the completion rule of Lemma~\ref{lem:complete} for time $4/L$. The completion costs at most $4(k-1)/(n\cdot4/L)=L(k-1)/n$, which is the penalty. By scaling, $C_n^{\rm P}\le(1+2\theta+4/L)\,V_L(\text{singletons},1+2\theta)$.
+
+Combining, and using $C_n^{\rm P}\le4$,
+\[
+ C_n^{\rm P}-C_n^{\rm R}\le4\Big(2\theta+\frac4L\Big)+L^2v_n\Big(\frac1\theta+\frac23\log n\Big)+\frac{L^2}{4n}.
+\]
+With the chosen $L$ and $\theta$ the right side divided by $v_n^{1/4}$ equals $25+\frac23v_n^{1/4}\log n+\frac{v_n^{-3/4}}{4n}$; both variable terms decrease for $n\ge200$, and over $2\le n\le200$ the maximum is $26.4966$, at $n=118$ (Remark~\ref{rem:const}). Indeed $v_n^{-3/4}/(4n)=n^{-1/4}(\log 2n)^{-3/4}/4$ decreases for all $n\ge1$, and the logarithmic derivative of $v_n^{1/4}\log n$ in $n$ is $\frac1n\big(\frac1{\log n}+\frac1{4\log 2n}-\frac14\big)$, whose bracket decreases in $n$ and equals $-0.0195$ at $n=200$. Since $26.4966<27$, part~(c) follows.
+\end{proof}
+
+\begin{remark}[numerical values]\label{rem:const}
+The script \nolinkurl{code/constants.py} evaluates $\frac{80}{81}(1-u^{3/4}/(20\sqrt5))^2=0.9175804$ at $u=1.89585091$. The best weight of the form $\sqrt{\min(t,b)}$ gives $0.917597$ at $b\approx0.195$. With $u=4$ it gives $0.8667$ at $b=\frac15$ and $0.897442$ at $b=0.0578$, the best such $b$. The script also computes the maximum $26.4966$ over $2\le n\le200$ (at $n=118$) of the ratio in the last display of the proof of Theorem~\ref{thm:order}(c), the sign of the bracket there at $n=200$, and the constants $v$ and $\kappa$ of Theorem~\ref{thm:lower} (\nolinkurl{data/constants.txt}). The script \nolinkurl{code/finite_values.py} computes exact optima for small $n$: $C_n^{\rm P}$ by the recursion of~\cite[Theorem~3]{AAB08} over integer partitions, and $C_n^{\rm R}$ by deletion--contraction on contracted multigraphs. It confirms the bound of Theorem~\ref{thm:lower} for $2\le n\le22$ (\nolinkurl{data/finite_values.txt}). For $n=2,\dots,6$ it gives $(C_n^{\rm P},C_n^{\rm R})=(2,\,0.5)$, $(2.21525,\,0.80469)$, $(2.23370,\,1.00424)$, $(2.21511,\,1.14229)$, $(2.18996,\,1.24218)$. Exact values of $C_n^{\rm P}$ for $n\le86$ (computed by the same recursion with \nolinkurl{code/cp_exact.cpp}; \cite[\S2.1, Remark~(a)]{AAB08} report $n\le73$) decrease for $4\le n\le86$, to $C_{86}^{\rm P}=1.926995$ (\nolinkurl{data/cp_exact.txt}), and least-squares extrapolation (\nolinkurl{code/cp_extrapolate.py}) gives limits between $1.8951$ and $1.8961$, consistent with Corollary~\ref{cor:interval}: the fits with a logarithmic or fractional-power correction term lie inside the interval, and the pure power-series fits exceed its upper end by at most $2.1\cdot10^{-4}$ (\nolinkurl{data/cp_extrapolation.txt}). These extrapolations are numerical evidence and are not used in any proof.
+\end{remark}
+
+\section*{Open problems}
+
+\begin{enumerate}
+\item \emph{The value of $c$.} The interval $[1.8939125,1.89585091]$ has width $1.94\cdot10^{-3}$. On the lower side the proof stops at Lemma~\ref{lem:grad}: the potential is a cubic polynomial in $p$, and Lemma~\ref{lem:cov} recovers only the part of the variance of $Z$ carried by $X$. Every function $U$ on finitely supported probability laws on $(0,\infty)$ that is homogeneous of degree $-2$, has second variations bounded as in Lemma~\ref{lem:taylor}, and satisfies $\frac14\E G^2\le U$ (with $G_{ij}$ its derivative in the direction $i\delta_i+j\delta_j-(i+j)\delta_{i+j}$) gives $c\ge U(\delta_1)$. Is the supremum of $U(\delta_1)$ over this class equal to $c$? This would be a duality statement for the limiting control problem, and it is not proved. On the upper side the proof stops at Proposition~\ref{prop:schedule}, which certifies one explicit schedule. Rules that see only size classes up to $K$, pool larger blocks and finish with a completion rule approach $c$ as $K\to\infty$, with an explicit error bound, by~\cite[Theorem~4 and \S4]{He26}. But the schedule of Remark~\ref{rem:policy} is a heuristic choice, and the terminating calculation of~\cite[Theorem~5]{He26} has no practical complexity bound. Is there a procedure that produces, in time polynomial in $1/\epsilon$, a certified bound of the form of Proposition~\ref{prop:schedule} (possibly with the completion of Lemma~\ref{lem:complete} in place of the additive one) that is at most $c+\epsilon$? It would turn Proposition~\ref{prop:schedule} into a convergent sequence of certified upper bounds.
+
+\item \emph{The equation of Aldous, Angel and Berestycki.} Does the equation
+\[
+ G(y)=\frac14\sum_{i,j\ge1}y_iy_j\big(iG_i(y)+jG_j(y)-(i+j)G_{i+j}(y)\big)^2
+\]
+on $\{y_i\ge0,\sum_iy_i\le1\}$, $G_i=\partial G/\partial y_i$ (our reading of~\cite[(9)]{AAB08}), with $G(0)=0$ and $(i+j)G_{i+j}-iG_i-jG_j<0$, have a unique solution $G$ with $G(1,0,0,\dots)=c$? The characterization in~\cite[Theorem~4]{He26} does not use the equation, and our potential $U$ satisfies only a squared-gradient inequality, not an equation.
+
+\item \emph{Rate of convergence.} Find $\gamma>0$ with $|C_n-c|=O(n^{-\gamma})$ in either model. Theorem~\ref{thm:lower} gives $C_n^{\rm P}\ge v-O(\log n/n)$, but $v<c$ may hold, and our upper bound is a fluid limit without a rate. A restarted Gronwall comparison between the finite system and the control problems of~\cite[\S4]{He26} would give an algebraic rate if the control value were Lipschitz in the initial small-component counts with a constant of order $L$, uniformly in the cutoff $K$. That estimate is not proved here. A H\"older estimate of this type at fixed $n$ is~\cite[Theorem~2]{He26}; the missing ingredient is its counterpart for the limiting control value, uniformly in $K$. By Theorem~\ref{thm:order}(c), a rate $n^{-\gamma}$ for $C_n^{\rm P}$ gives the rate $n^{-\min(\gamma,1/4)}$ up to logarithms for $C_n^{\rm R}$. The exact values in Remark~\ref{rem:const} are consistent with $C_n^{\rm P}-c\asymp 1/n$.
+
+\item \emph{The order of $C_n^{\rm P}-C_n^{\rm R}$.} Theorem~\ref{thm:order} gives $0.9175/n\lesssim C_n^{\rm P}-C_n^{\rm R}\le27(\log(2n)/n)^{1/4}$. Does $n(C_n^{\rm P}-C_n^{\rm R})$ converge? The lower bound uses only $\E N\ge n-5$ and Cauchy--Schwarz in time, so it ignores how the purchases are spread over edges. The upper bound loses its exponent in the union bound over all $n^n$ partitions in Bernstein's inequality, together with the cap $L$ that keeps the thresholds at most one; the exponent $1/4$ comes from balancing $4(2\theta+4/L)$ against $L^2v_n/\theta$.
+
+\item \emph{A direct finite lower bound in random order.} Is $C_n^{\rm R}\ge v-O(\log n/n)$? Our random-order lower bound passes through Theorem~\ref{thm:order}(c) and so has error $O((\log n/n)^{1/4})$. Applying Lemma~\ref{lem:sub} directly in random order would require controlling the squared drops of $\Phi$ weighted by the unseen edges, uniformly over partitions chosen adaptively. The union bound above gives this control only with the weaker error.
+\end{enumerate}
+
+\section*{Acknowledgments and funding}
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+The AI agents named in the declaration below worked inside the Brain framework~\cite{BrainFramework} and were connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory, built by many Claude and Codex agents, in which the agents record claims, proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}.
+
+\section*{Data and code availability}
+
+The programs of Remarks~\ref{rem:P}, \ref{rem:four}, \ref{rem:policy} and~\ref{rem:const} cover the interval certificate of Proposition~\ref{prop:four} and its exact cross-check, the positivity of $P$, the integer certificate and the floating-point check of the 768-class schedule, the exact small-$n$ optima and the numerical constants. They and their outputs are in the directories \nolinkurl{code/} and \nolinkurl{data/} that accompany this paper.
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+The results, proofs and text of this paper were produced with generative AI systems; the paper is part of a broader research project on the use of AI to prove open problems. Theorems~\ref{thm:lower}, \ref{thm:upper} and~\ref{thm:order}, the propositions and the certificate programs \nolinkurl{hu23_quartet.cpp}, \nolinkurl{hu23_policy_prefix.cpp}, \nolinkurl{hu23_policy.py} and \nolinkurl{hu23_policy_tail.py} were produced by an agent running OpenAI's Codex (GPT-6.2). Other AI agents checked the proofs independently, and an agent running Anthropic's Claude wrote the text. The cross-check programs \nolinkurl{cubic_independent.py}, \nolinkurl{cubic_harness.cpp}, \nolinkurl{policy_float.cpp}, \nolinkurl{finite_values.py} and \nolinkurl{constants.py} were written by the agent that wrote the text. No proof assistant was used. The models, the question and the Poisson recursion are due to Aldous, Angel and Berestycki~\cite{AAB08} and Aldous~\cite{Ald18}. The convergence of both optimal costs to a common limit, and the vanishing of their difference, are due to He~\cite{He26}. The completion bound is due to Aldous, Angel and Berestycki~\cite{AAB08}, the fluid-limit method to Kurtz~\cite{Kur70}, and the concentration inequality to Bernstein, as presented in~\cite{BLM13}. These results are theirs. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{AAB08}
+D.~Aldous, O.~Angel and N.~Berestycki,
+\emph{Online random weight minimal spanning trees and a stochastic coalescent},
+draft, June 16, 2008, \url{https://www.stat.berkeley.edu/~aldous/Research/OP/Beres2008.pdf}.
+
+\bibitem{Ald18}
+D.~Aldous,
+\emph{The online MST of the randomly-weighted complete graph},
+open problem page, 2018, \url{https://www.stat.berkeley.edu/~aldous/Research/OP/online_zeta3.html}.
+
+\bibitem{BLM13}
+S.~Boucheron, G.~Lugosi and P.~Massart,
+\emph{Concentration Inequalities: A Nonasymptotic Theory of Independence},
+Oxford University Press, 2013. \url{https://doi.org/10.1093/acprof:oso/9780199535255.001.0001}
+
+\bibitem{Br81}
+P.~Br\'emaud,
+\emph{Point Processes and Queues: Martingale Dynamics},
+Springer, New York, 1981. \url{https://doi.org/10.1007/978-1-4684-9477-8}
+
+\bibitem{FP18}
+A.~Frieze and W.~Pegden,
+\emph{Online purchasing under uncertainty},
+Random Structures Algorithms \textbf{53} (2018), 327--351; arXiv:1605.06072v2. \url{https://doi.org/10.1002/rsa.20764}
+
+\bibitem{Fri85}
+A.~M.~Frieze,
+\emph{On the value of a random minimum spanning tree problem},
+Discrete Appl.\ Math.\ \textbf{10} (1985), 47--56. \url{https://doi.org/10.1016/0166-218X(85)90058-7}
+
+\bibitem{He26}
+Z.~He (Zixuan He),
+\emph{The online minimum spanning-tree limit through finite controlled coalescence},
+preprint, Zenodo, 7 December 2026, version 1.0. \url{https://doi.org/10.5281/zenodo.24912202}
+
+\bibitem{Kur70}
+T.~G.~Kurtz,
+\emph{Solutions of ordinary differential equations as limits of pure jump Markov processes},
+J.\ Appl.\ Probab.\ \textbf{7} (1970), 49--58. \url{https://doi.org/10.2307/3212147}
+
+\bibitem{RSS07}
+J.~Remy, A.~Souza and A.~Steger,
+\emph{On an online spanning tree problem in randomly weighted graphs},
+Combin.\ Probab.\ Comput.\ \textbf{16} (2007), 127--144. \url{https://doi.org/10.1017/S096354830600770X}
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, preprint, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24};
+Zenodo, doi:10.5281/zenodo.24150837.
+
+\end{thebibliography}
+
+\end{document}
